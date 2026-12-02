@@ -1,0 +1,203 @@
+/* Vowel Thief — a night-heist palette: deep plum, parchment text, gold. */
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: #17121f;
+  color: #f2ead9;
+  font-family: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+#app {
+  width: min(860px, 100vw);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 10px 18px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ---- HUD ---- */
+#hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 4px;
+  border-bottom: 2px solid #453a5c;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.hud-item { white-space: nowrap; }
+.hud-label { color: #b3a98f; }
+.key { font-size: 17px; margin-left: 3px; }
+.key.on { color: #e8b64c; }
+.key.off { color: #4a4f5c; }
+
+/* ---- Board ---- */
+#board {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+.skeleton { text-align: center; }
+.skeleton-label {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #b3a98f;
+  margin-bottom: 6px;
+}
+.skeleton-tiles, .guess-row {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+}
+
+.tile {
+  width: 54px;
+  height: 54px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  font-weight: 800;
+  border-radius: 8px;
+  background: #241d31;
+  border: 2px solid #453a5c;
+  color: #f2ead9;
+}
+.tile.blank {
+  background: #1a1424;
+  border-style: dashed;
+  border-color: #6b5a8a;
+  color: #e8b64c;
+}
+.tile.known { border-color: #e8b64c; color: #e8b64c; }
+.tile.typing { border-color: #f2ead9; }
+.tile.empty { background: #1a1424; border-color: #332b45; }
+.tile.hit { background: #3f8f57; border-color: #3f8f57; color: #fff; }
+.tile.near { background: #c08f2e; border-color: #c08f2e; color: #fff; }
+.tile.miss { background: #4a4f5c; border-color: #4a4f5c; color: #cfc8b8; }
+
+.grid { display: flex; flex-direction: column; gap: 5px; }
+.grid .tile { width: 46px; height: 46px; font-size: 26px; }
+
+.message {
+  min-height: 22px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #e8b64c;
+  text-align: center;
+}
+
+.actions { display: flex; gap: 10px; }
+.action {
+  padding: 9px 16px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  border-radius: 8px;
+  border: 2px solid #e8b64c;
+  background: transparent;
+  color: #e8b64c;
+  cursor: pointer;
+}
+.action:hover:not(:disabled) { background: #e8b64c; color: #17121f; }
+.action:disabled { opacity: 0.35; cursor: default; }
+.action.howto { border-color: #6b5a8a; color: #b3a98f; }
+.action.howto:hover { background: #6b5a8a; color: #f2ead9; }
+
+/* ---- On-screen keyboard ---- */
+.keyboard { display: flex; flex-direction: column; gap: 6px; }
+.key-row { display: flex; gap: 5px; justify-content: center; }
+.key {
+  min-width: 40px;
+  height: 42px;
+  padding: 0 8px;
+  font-size: 16px;
+  font-weight: 700;
+  border-radius: 6px;
+  border: 1px solid #453a5c;
+  background: #2a2138;
+  color: #f2ead9;
+  cursor: pointer;
+}
+.key:hover { background: #3a2f4d; }
+.key.wide { min-width: 64px; font-size: 13px; letter-spacing: 0.05em; }
+.key.hit { background: #3f8f57; border-color: #3f8f57; color: #fff; }
+.key.near { background: #c08f2e; border-color: #c08f2e; color: #fff; }
+.key.miss { background: #33363f; border-color: #33363f; color: #8a8578; }
+
+/* ---- Overlay panels ---- */
+#overlay:empty { display: none; }
+#overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(12, 9, 17, 0.86);
+  padding: 20px;
+  z-index: 10;
+}
+.panel {
+  width: min(640px, 94vw);
+  max-height: 94vh;
+  overflow: auto;
+  background: #241d31;
+  border: 2px solid #e8b64c;
+  border-radius: 14px;
+  padding: 26px 30px;
+  text-align: center;
+}
+.thief-word {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  color: #e8b64c;
+}
+.game-title {
+  margin: 4px 0 2px;
+  font-size: 46px;
+  letter-spacing: 0.06em;
+}
+.tagline { margin: 0 0 14px; font-size: 17px; color: #d8cfae; }
+.rules {
+  text-align: left;
+  margin: 0 0 12px;
+  padding-left: 22px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.rules li { margin-bottom: 7px; }
+.controls { font-size: 14px; color: #b3a98f; margin: 0 0 16px; }
+.big-button {
+  padding: 13px 26px;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  border-radius: 10px;
+  border: none;
+  background: #e8b64c;
+  color: #17121f;
+  cursor: pointer;
+}
+.big-button:hover { background: #f4c95f; }
+.round-win, .over-win { color: #6fce8a; font-size: 34px; margin: 4px 0; }
+.round-lose, .over-lose { color: #e07a6a; font-size: 34px; margin: 4px 0; }
+.round-word {
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  margin: 8px 0;
+  color: #e8b64c;
+}
+.round-points, .over-line { font-size: 17px; margin: 0 0 18px; }
+.stats { margin: 0 0 18px; font-size: 17px; font-weight: 700; line-height: 1.7; }
